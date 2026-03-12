@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TamajaChess</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- Menggunakan chess.js untuk logika catur, CDN public yang standard -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+</head>
+<body>
+    <h1 class="game-title">Catur Dua Pemain</h1>
+    <p class="game-subtitle">Pembuat : Putra Tamaja dan Bantuan Antigravity</p>
+    <div class="controls">
+        <label class="toggle-switch">
+            <input type="checkbox" id="auto-rotate" checked>
+            <span class="slider"></span>
+        </label>
+        <span class="toggle-label">Putar Layar Otomatis</span>
+        <button id="reset-btn">Mulai Baru</button>
+    </div>
+    
+    <div class="game-wrapper" id="game-wrapper">
+        <div class="player-info top" id="black-info">
+            <div class="info-content">
+                <div class="name">Pemain Hitam</div>
+                <div class="status">Menunggu...</div>
+            </div>
+        </div>
+        
+        <div id="board" class="board"></div>
+        
+        <div class="player-info bottom active" id="white-info">
+            <div class="info-content">
+                <div class="name">Pemain Putih</div>
+                <div class="status">Giliran Kamu</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal untuk Promosi Bidak (apabila bidak pion mencapai ujung) -->
+    <div id="promotion-modal" class="modal">
+        <div class="modal-content">
+            <h3>Pilih Promosi Bidak</h3>
+            <div class="promotion-options" id="promotion-options">
+                <!-- Javascript akan memunculkan bidak disini -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Audio Elements -->
+    <audio id="sound-move" src="https://images.chesscomfiles.com/chess-themes/sounds/_MP3_/default/move-self.mp3"></audio>
+    <audio id="sound-capture" src="https://images.chesscomfiles.com/chess-themes/sounds/_MP3_/default/capture.mp3"></audio>
+    <audio id="sound-check" src="https://images.chesscomfiles.com/chess-themes/sounds/_MP3_/default/move-check.mp3"></audio>
+    <audio id="sound-gameover" src="https://images.chesscomfiles.com/chess-themes/sounds/_MP3_/default/game-end.mp3"></audio>
+    <audio id="sound-flip" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3"></audio>
+
+    <script src="script.js"></script>
+</body>
+</html>

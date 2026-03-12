@@ -1,0 +1,375 @@
+:root {
+    --bg-gradient: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    --board-light: #f0d9b5;
+    --board-dark: #b58863;
+    --highlight-selected: rgba(20, 85, 30, 0.5);
+    --highlight-move: rgba(0, 0, 0, 0.2);
+    --highlight-capture: rgba(231, 76, 60, 0.8);
+    --text-color: #ffffff;
+    --panel-bg: rgba(255, 255, 255, 0.1);
+    --panel-active: rgba(46, 204, 113, 0.25);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    background: var(--bg-gradient);
+    color: var(--text-color);
+    font-family: 'Poppins', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 100vh;
+    overflow-y: auto; /* Mengizinkan scroll vertikal */
+    overflow-x: hidden;
+    padding: 20px 0;
+}
+
+/* Game Title Styling */
+.game-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin-bottom: 5px;
+    letter-spacing: 2px;
+    text-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+    background: linear-gradient(to right, var(--board-light), var(--board-dark));
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-align: center;
+}
+
+.game-subtitle {
+    font-size: 0.85rem;
+    color: #bdc3c7;
+    margin-bottom: 15px;
+    text-align: center;
+    font-weight: 400;
+}
+
+/* Glassmorphism Controls Panel */
+.controls {
+    position: relative;
+    z-index: 10;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(10px);
+    padding: 10px 20px;
+    border-radius: 30px;
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    border: 1px solid rgba(255,255,255,0.1);
+    margin-bottom: 15px;
+}
+
+/* Custom Toggle Switch for Rotation Feature */
+.toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 26px;
+}
+
+.toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: #ccc;
+    transition: .4s cubic-bezier(0.4, 0.0, 0.2, 1);
+    border-radius: 34px;
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    transition: .4s cubic-bezier(0.4, 0.0, 0.2, 1);
+    border-radius: 50%;
+}
+
+input:checked + .slider {
+    background-color: #27ae60;
+}
+
+input:checked + .slider:before {
+    transform: translateX(24px);
+}
+
+.toggle-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+button {
+    background: #e74c3c;
+    color: #fff;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 20px;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+}
+
+button:hover {
+    background: #c0392b;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+}
+
+/* Main Game Wrapper - Rotation Transition is key here for the "flip" effect */
+.game-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 500px; /* Lebar optimal untuk main catur di segala layar */
+    padding: 20px;
+    transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55); /* Transisi mulus yang bouncy */
+}
+
+/* Saat giliran Hitam, wrapper akan berbalik 180 derajat untuk pemain di sisi meja lainnya */
+.game-wrapper.rotated {
+    transform: rotate(180deg);
+}
+
+/* Player Info Panels */
+.player-info {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 12px 20px;
+    background: var(--panel-bg);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 15px;
+    margin: 15px 0;
+    opacity: 0.6;
+    transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity 0.4s, background 0.4s, box-shadow 0.4s;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+
+.player-info.active {
+    opacity: 1;
+    background: var(--panel-active);
+    border-color: rgba(46, 204, 113, 0.4);
+    box-shadow: 0 0 25px rgba(46, 204, 113, 0.2);
+    transform: scale(1.02);
+}
+
+.game-wrapper.rotated .player-info {
+    transform: rotate(-180deg);
+}
+
+.game-wrapper.rotated .player-info.active {
+    transform: rotate(-180deg) scale(1.02);
+}
+
+.info-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+.player-info .name {
+    font-weight: 800;
+    font-size: 1.2rem;
+    letter-spacing: 1px;
+}
+
+.player-info .status {
+    font-size: 0.95rem;
+    font-weight: 600;
+    background: rgba(0,0,0,0.3);
+    padding: 4px 10px;
+    border-radius: 12px;
+}
+
+/* Chess Board Layout */
+.board {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-template-rows: repeat(8, minmax(0, 1fr));
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border: 6px solid #1e272e;
+    border-radius: 8px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.1);
+    background-color: var(--board-dark); 
+    overflow: hidden;
+}
+
+/* Chess Board Squares */
+.square {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 2.7rem;
+    line-height: 1; /* Menghindari konten (div bidak) menambah tinggi kotak */
+    cursor: pointer;
+    position: relative;
+    user-select: none;
+    overflow: hidden; /* Tambahan untuk memastikan konten tidak merusak bentuk */
+}
+
+.square.light { background-color: var(--board-light); }
+.square.dark { background-color: var(--board-dark); }
+
+/* Highlights for logic */
+.square.selected::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: var(--highlight-selected);
+    z-index: 1;
+}
+
+.square.possible-move::after {
+    content: '';
+    width: 25%;
+    height: 25%;
+    background: var(--highlight-move);
+    border-radius: 50%;
+    position: absolute;
+    z-index: 1;
+}
+
+.square.possible-capture::after {
+    content: '';
+    width: 85%;
+    height: 85%;
+    border: 5px solid var(--highlight-capture);
+    border-radius: 50%;
+    position: absolute;
+    box-sizing: border-box;
+    background: transparent;
+    z-index: 1;
+}
+
+/* Highlight perpindahan terakhir */
+.square.last-move::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: rgba(241, 196, 15, 0.4);
+    z-index: 0;
+}
+
+/* Styling Bidak (Pieces) dengan CSS trick untuk meniru desain 3D */
+.piece {
+    z-index: 2;
+    transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.square:active .piece {
+    transform: scale(0.9);
+}
+
+.game-wrapper.rotated .piece {
+    transform: rotate(180deg);
+}
+
+.game-wrapper.rotated .square:active .piece {
+    transform: rotate(180deg) scale(0.9);
+}
+
+.piece.w {
+    color: #ffffff;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    -webkit-text-stroke: 1.5px #111;
+}
+
+.piece.b {
+    color: #111111;
+    -webkit-text-stroke: 1px #555;
+    text-shadow: 0 2px 4px rgba(255,255,255,0.2);
+}
+
+/* Layar Promosi Bidak Modal */
+.modal {
+    display: none; 
+    position: fixed;
+    z-index: 100;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.7);
+    backdrop-filter: blur(5px);
+    justify-content: center;
+    align-items: center;
+}
+
+.modal.show {
+    display: flex;
+}
+
+.modal-content {
+    background: var(--bg-gradient);
+    padding: 25px;
+    border-radius: 15px;
+    border: 1px solid rgba(255,255,255,0.2);
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+    animation: popIn 0.3s ease-out;
+}
+
+@keyframes popIn {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.promotion-options {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.promo-piece {
+    font-size: 3rem;
+    cursor: pointer;
+    padding: 10px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 10px;
+    transition: all 0.2s;
+}
+
+.promo-piece:hover {
+    background: rgba(46, 204, 113, 0.4);
+    transform: translateY(-5px);
+}
+
+/* Responsivitas untuk Layar Kecil */
+@media (max-width: 480px) {
+    .square { font-size: 2.2rem; }
+    .controls { padding: 8px 15px; margin-bottom: 10px; }
+    .toggle-label { display: none; } /* Menyembunyikan text di layar yang sangat kecil agar tombol cukup */
+}
+
+@media (max-height: 700px) {
+    .game-wrapper { padding: 5px; }
+    .player-info { margin: 5px 0; padding: 8px 15px; }
+}
